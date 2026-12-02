@@ -1,2 +1,12 @@
 outros/aula-06/privado/
 __pycache__/
+
+# Aula 9: artigos dos anais (link no README) e artefatos de build do LaTeX
+outros/aula-09/artigos/
+outros/aula-09/relatorio/*.aux
+outros/aula-09/relatorio/*.bbl
+outros/aula-09/relatorio/*.blg
+outros/aula-09/relatorio/*.fdb_latexmk
+outros/aula-09/relatorio/*.fls
+outros/aula-09/relatorio/*.log
+outros/aula-09/relatorio/*.out

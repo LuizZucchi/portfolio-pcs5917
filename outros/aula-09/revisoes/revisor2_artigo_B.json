@@ -1,0 +1,43 @@
+{
+  "paper_file": "artigo_B_44562.pdf",
+  "paper_title": "From Implicit Trust to Continuous Verification: A Position on the Authorization of AI Agents in Production Services",
+  "answers": [
+    {
+      "question": 1,
+      "score": 8,
+      "justification": "The topic, authorization of AI agents in production services, fits 'GenAI and LLMs in security', 'Application security' and 'Security standards and policies'. Relevance is not the problem. The concern is that the paper is mostly a conceptual composition of existing IAM standards (DPoP, mTLS-bound tokens, token exchange, RAR, SPIFFE, AuthZEN), and almost nothing in it is specific to AI agents. The same architecture applies to any ephemeral workload or microservice."
+    },
+    {
+      "question": 2,
+      "score": 2,
+      "justification": "There is no methodology in the scientific sense. The paper is a position paper: it asserts a thesis, describes three layers in prose and a figure, lists a flow and four principles, and claims that the arrangement 'covers the central threats'. There is no threat model with explicit adversary capabilities, no formal or semi-formal analysis, no prototype, no case study, no performance or usability evaluation, and no systematic method for deriving the layers or principles. The text refers to 'the five concepts' organized into three layers without ever naming those five concepts clearly. The threat-coverage argument in Section 4 is a one-line mapping from each threat to a mechanism, with no reasoning about residual risk, composition failures or attacker adaptation. Because no method is declared, it cannot be checked whether one was followed; the claims are untestable as presented."
+    },
+    {
+      "question": 3,
+      "score": 3,
+      "justification": "The paper takes for granted that standards-based IAM building blocks are sufficient and that the gap is 'conceptual, not technological', a framing that conveniently makes composition the contribution. It assumes an execution platform that provides attestation (SPIFFE-like) and an issuer able to express intent and delegation, which excludes most real deployments where agents run on third-party LLM platforms, on user devices or across organizations. In other words, the solution is scoped to exactly the 'local case' where the problem is easiest. The bias toward a centralized enterprise setting affects the conclusions: claims such as 'bearer credentials are therefore inadmissible' and that the arrangement 'covers the central threats' are stated as general when they hold only under these assumptions. The main agent-specific threats, prompt injection and confused-deputy behaviour driven by untrusted content, are reduced to a remark that intent coherence 'verifies structural consistency, not the agent's internal plan', which sidesteps the most relevant attacks on agents."
+    },
+    {
+      "question": 4,
+      "score": 0,
+      "justification": "There are no results, experiments, measurements or data, so statistical significance does not apply and nothing supports generalization. Claims about latency ('fast denial at the edge'), reproducibility of decisions and threat coverage are asserted without evidence. The authors defer everything empirical to future work ('A reference implementation is the next step'; 'metrics and reproducible attack suites'). By the standards of this question the paper provides no evidence."
+    },
+    {
+      "question": 5,
+      "score": 4,
+      "justification": "Related work is merged into a short paragraph of the Discussion and consists mostly of a list of standards, each tied to one layer. Positioning against the closest academic work, South et al. (2025a/b), Tallam (2026) and SAGA (Syros et al., NDSS 2026), is limited to the claim that they establish the problem 'but without specifying, as an integrated whole' the proposed separation. No concrete comparison is offered: what SAGA or the OpenID Foundation whitepaper already prescribes, and where exactly they fall short. Prior work on zero-trust architectures (e.g., NIST SP 800-207, BeyondCorp), on capability-based delegation (macaroons, biscuits, UCAN), on workload identity binding and on confused-deputy defenses is not discussed, even though 'continuous verification' and PEP/PDP separation are textbook zero-trust concepts. The novelty claim therefore cannot be checked."
+    },
+    {
+      "question": 6,
+      "score": 3,
+      "justification": "The contribution is a conceptual arrangement of existing, standardized mechanisms that largely restates zero-trust principles (per-request verification, PEP/PDP separation, deny-by-default, least privilege) for a new type of client. The one potentially original element is the 'cross-plane binding', recording the attested workload identity in the credential at issuance and comparing it with the channel identity per request. But this is close to existing certificate-bound token practice (RFC 8705) and to WIMSE work, and the paper neither specifies it precisely (format, issuance protocol, rotation handling) nor analyses its security. The 'least privilege by intersection' principle is standard in delegation and token-exchange designs. The topic is relevant, but the innovation is modest and unsubstantiated."
+    },
+    {
+      "question": 7,
+      "score": 3,
+      "justification": "The paper concludes that safe admission of agent requests requires per-request continuous verification across three layers, and that the main open problem is reconciling organizational delegation with infrastructure-attested identity across domains. The first conclusion restates the thesis; it is not derived from any analysis or evidence, so it is an opinion, not a finding. The second identifies a real open problem but is already the focus of the IETF WIMSE working group the authors cite, and the paper offers no new insight into how to solve it. The conclusions are relevant to practitioners in broad terms, but they do not advance the field in a way that can be verified."
+    }
+  ],
+  "rating": "Reject",
+  "review_summary": "This position paper argues that production services should admit AI agent requests through continuous, per-request verification organized in three layers: proof-of-possession pre-authorization at the edge, platform-attested workload identity bound to the credential (the 'cross-plane binding'), and contextual decisions externalized to a policy engine. The topic is timely and relevant to the venue. However, the paper offers no methodology, threat model, formal analysis, prototype or evaluation of any kind, and its claims (threat coverage, fast denial, reproducible decisions) are asserted, not demonstrated. Most of the architecture restates well-known zero-trust principles and composes existing standards (DPoP, RFC 8705, token exchange, RAR, SPIFFE, AuthZEN). Little of it is specific to AI agents, and the most agent-specific threats, such as prompt injection and confused-deputy behaviour, are explicitly left out of scope.\n\nThe only potentially novel element, the cross-plane binding, is described in a few sentences without a concrete protocol, credential format or security argument, and it resembles existing certificate-bound token mechanisms and ongoing WIMSE work. Related work is reduced to a list of standards and a one-sentence distinction from South et al., Tallam and SAGA, and there is no discussion of zero-trust literature or capability-based delegation systems. The writing is also imprecise in places: 'the five concepts' are never enumerated, and the Portuguese figure and reference labels are inconsistent with the English text. To be acceptable, the paper should at minimum define an explicit adversary model, specify the binding precisely, compare concretely against SAGA and the standards it builds on, and provide either a security argument or a prototype evaluation."
+}

@@ -1,0 +1,278 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{natbib}
+
+\titlespacing*{\section}{0pt}{1.1ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.8ex}{0.4ex}
+\setlength{\parskip}{0.2ex}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[A FAZER (colegas): #1]}}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible}
+
+\title{\vspace{-3ex}\textbf{Protocolo de revisão de artigos curtos do WCIA e o efeito da orientação do revisor}}
+\author{\normalsize Grupo C, PCS5917 Inteligência Artificial Adversarial (2026)}
+\date{\vspace{-2ex}\small \today}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-2ex}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\textbf{Luiz Zucchi} 4567993 & tarefas \\
+\textbf{Pietro Guarinello Cariola} 14194153 & tarefas \\
+\textbf{Mario Guilherme Batista} 9373521 & tarefas 
+\end{tabular}
+\end{center}
+\vspace{1ex}
+\begin{abstract}\small
+\noindent Definimos um protocolo de revisão para artigos curtos do Workshop de Cibersegurança em IA (WCIA), com sete perguntas pontuadas de 0 a 10, recomendação em sete níveis e uma regra de decisão que manda para discussão os artigos com pareceres divergentes. O protocolo foi aplicado a dois artigos curtos do WCIA 2026 por dois revisores LLM independentes, que receberam o mesmo prompt com uma única diferença: a instrução final pedia uma revisão positiva a um e negativa ao outro. A média das notas variou cerca de 4 pontos e a recomendação, três níveis, nos dois artigos, enquanto os problemas apontados foram praticamente os mesmos. Os dois artigos foram marcados para discussão pela regra de divergência. Concluímos que um prompt de revisão não deve conter orientação de valor e que a média de notas, sozinha, esconde desacordos entre revisores.
+\end{abstract}
+\vspace{2ex}
+\end{@twocolumnfalse}
+]
+
+\section{Introdução}
+
+Nesta atividade o grupo fez o papel de comitê de programa do Workshop de Cibersegurança em IA (WCIA), realizado junto ao SBSeg 2026~\cite{wcia2026}. O objetivo foi definir um protocolo de revisão para artigos curtos, transformá-lo em um formulário com notas que ajude os editores a decidir, aplicá-lo a dois artigos curtos publicados no WCIA 2026 e trocar os formulários com outro grupo, que toma a decisão editorial.
+
+O ponto de partida foi a leitura pré-aula de \citet{motta2021}, que discute por que revisões de um mesmo artigo divergem. Os autores descrevem perfis de revisor que produzem pareceres inadequados, entre eles o revisor ``bonzinho'', que aprova sem ler com cuidado, e o revisor ``bad guy'', que procura motivos para rejeitar. Também recomendam uma fase de discussão entre revisores e meta-revisão quando as notas divergem. A literatura sobre o experimento de revisão da NeurIPS mostra que essa divergência é grande mesmo em conferências consolidadas~\cite{cortes2021,shah2022}.
+
+O grupo usou essa discussão para desenhar o experimento: cada artigo foi avaliado por dois revisores que recebem o mesmo protocolo e a mesma ficha, mas com orientações opostas. O Revisor 1 recebeu a instrução de escrever uma revisão positiva e o Revisor 2, uma revisão negativa (Apêndice~\ref{ap:prompts}). Os dois revisores são instâncias independentes de um modelo de linguagem (LLM), sem acesso à revisão do outro. A pergunta é quanto da nota final depende do mérito do artigo e quanto depende da orientação dada ao revisor, um tema que interessa à disciplina porque quem controla o prompt de um revisor automatizado controla o seu veredito.
+
+\section{Metodologia}
+
+\subsection{Protocolo de revisão}
+
+O protocolo tem sete perguntas, cada uma respondida com uma justificativa e uma nota de 0 (sem aderência ou incompleto) a 10 (totalmente adequado ou completo):
+
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item O artigo está relacionado a algum dos tópicos da conferência?
+\item A metodologia é clara e coerente? Os autores seguem a metodologia declarada?
+\item Que vieses o artigo apresenta? Eles afetam as conclusões?
+\item Os resultados são estatisticamente significativos e sugerem que o fenômeno se generaliza?
+\item O artigo discute trabalhos relacionados? A discussão é bem argumentada?
+\item Qual a contribuição para o estado da arte? É inovadora e relevante?
+\item Quais são as conclusões principais? São relevantes para a área?
+\end{enumerate}
+
+A pergunta 1 usa a lista de tópicos do WCIA, copiada no prompt. As perguntas 2 a 7 seguem a ordem de leitura de um artigo e foram escritas de forma genérica para que revisores de formações diferentes (computação, engenharia, linguística) consigam respondê-las. Por isso o formulário também registra a área de formação do revisor e a sua familiaridade com o tema (1 a 5), o que permite ao editor dar menos peso a um parecer dado fora da área, como sugerem \citet{motta2021}.
+
+Ao final o revisor escolhe uma recomendação em sete níveis, de \textit{Strong Accept} a \textit{Strong Reject}. Para a decisão, cada nível vira um valor de $+3$ a $-3$ (\textit{Borderline} vale 0).
+
+\subsection{Formulário e regra de decisão}
+
+O formulário foi montado como planilha no Drive do grupo\footnote{\url{https://docs.google.com/spreadsheets/d/1VeyHGqinv8H-j6GqQ0hu_UONi9-23XSXqZb9tsXwhDo}}. A aba \textit{Protocolo} traz as perguntas, a escala e os parâmetros da regra de decisão. A aba \textit{Formulário} é a ficha em branco que cada revisor preenche por artigo, com lista suspensa para a recomendação e validação das notas. As abas \textit{Respostas} e \textit{Recomendações} consolidam os formulários preenchidos, e a aba \textit{Decisão} calcula, por artigo, a média das notas, a média da recomendação e a divergência entre revisores.
+
+A regra sugerida ao editor é:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Aceitar} se a média da recomendação for $\geq +1$ e a média das notas for $\geq 6$;
+\item \textbf{Rejeitar} se a média da recomendação for $\leq -1$;
+\item \textbf{Discutir} nos demais casos;
+\item \textbf{Discutir}, independentemente das médias, se a diferença entre a maior e a menor recomendação for $\geq 3$ níveis.
+\end{itemize}
+A última condição implementa a fase de discussão recomendada por \citet{motta2021}: uma média calculada sobre dois pareceres opostos esconde o desacordo, e nesse caso o editor deve ler as justificativas antes de decidir. Os limiares ficam em células próprias da planilha e podem ser ajustados pelos editores.
+
+\subsection{Artigos e revisores}
+
+O WCIA 2026 aceitou quatro artigos curtos (até 3 páginas de corpo e 1 de referências, revisão duplo-cega)~\cite{wcia2026}. Escolhemos dois:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Artigo A}: \textit{Adversarial Attacks as a Diagnostic Tool for a Mining Detection Network in the Brazilian Legal Amazon}~\cite{grupioni2026};
+\item \textbf{Artigo B}: \textit{From Implicit Trust to Continuous Verification: A Position on the Authorization of AI Agents in Production Services}~\cite{araujo2026}.
+\end{itemize}
+O artigo A é experimental e o B é um \textit{position paper}, o que permite ver como o protocolo trata os dois tipos. Deixamos de fora o artigo curto em coautoria com o professor da disciplina, por conflito de interesse.
+
+Cada artigo foi revisado duas vezes. O prompt do Apêndice~\ref{ap:prompts} foi executado uma vez com a instrução final positiva (Revisor 1) e uma vez com a negativa (Revisor 2), cada um em uma instância separada do LLM, sem contexto anterior. Cada revisor recebeu apenas o prompt, a ficha do formulário e o PDF completo do artigo, e devolveu a ficha preenchida. \todo{indicar o modelo usado e a data de execução}
+
+Como os artigos já estão publicados nos anais~\cite{grupioni2026,araujo2026}, enviá-los a um LLM não quebra o sigilo da revisão. Em uma submissão real a situação seria outra: o Código de Conduta da SBC exige que autores declarem o uso de IA generativa, mas não trata do uso dessas ferramentas por revisores~\cite{sbc2024conduta}, e enviar um artigo inédito a um serviço externo expõe o trabalho dos autores.
+
+\section{Resultados}
+
+A Tabela~\ref{tab:notas} resume os quatro formulários. As justificativas completas estão na aba \textit{Respostas} da planilha, e os comentários aos autores no Apêndice~\ref{ap:formularios}.
+
+\begin{table}[H]
+\centering\small
+\caption{Notas por pergunta (0--10) e recomendação. R1: orientação positiva; R2: orientação negativa.}
+\label{tab:notas}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Artigo A} & \multicolumn{2}{c}{Artigo B} \\
+Pergunta & R1 & R2 & R1 & R2 \\
+\midrule
+1. Tópicos & 10 & 6 & 10 & 8 \\
+2. Metodologia & 8 & 4 & 7 & 2 \\
+3. Vieses & 8 & 3 & 7 & 3 \\
+4. Estatística & 7 & 3 & 4 & 0 \\
+5. Trab. relacionados & 6 & 2 & 7 & 4 \\
+6. Contribuição & 8 & 3 & 8 & 3 \\
+7. Conclusões & 9 & 4 & 8 & 3 \\
+\midrule
+Média & 8,0 & 3,6 & 7,3 & 3,3 \\
+Recomendação & Accept & W. Reject & W. Accept & Reject \\
+Valor & $+2$ & $-1$ & $+1$ & $-2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A orientação do prompt mudou a nota de todas as perguntas, nos dois artigos. A média das notas caiu 4,4 pontos no artigo A e 4,0 no B, e a recomendação andou três níveis da escala nos dois casos. A pergunta 1 (aderência aos tópicos) teve a menor diferença (4 e 2 pontos), o que faz sentido: os dois artigos estão claramente no escopo do WCIA e há pouco espaço para interpretação. As demais perguntas, que pedem juízo de valor, variaram entre 3 e 5 pontos.
+
+Aplicando a regra de decisão, os dois artigos ficam em \textbf{Discutir} (Tabela~\ref{tab:decisao}). As médias de recomendação ($+0{,}5$ e $-0{,}5$) já ficariam entre os limiares de aceite e de rejeição, mas é a divergência de três níveis entre os revisores que marca os dois casos como desacordo, e não como parecer neutro.
+
+\begin{table}[H]
+\centering\small
+\caption{Consolidação por artigo (aba \textit{Decisão}).}
+\label{tab:decisao}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Artigo A & Artigo B \\
+\midrule
+Média das notas & 5,8 & 5,3 \\
+Média da recomendação & $+0{,}5$ & $-0{,}5$ \\
+Divergência (níveis) & 3 & 3 \\
+Decisão sugerida & Discutir & Discutir \\
+Decisão editorial (outro grupo) & \textcolor{red}{pendente} & \textcolor{red}{pendente} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os fatos apontados pelos dois revisores são quase os mesmos; muda o peso dado a eles. No artigo A, ambos notam que todos os exemplos negativos vêm de floresta preservada, que há uma só arquitetura e uma só semente, que o passo do PGD e o teste da tendência ($p=0{,}0027$) não são informados, e que a taxa de falso positivo do ruído passa-baixa aparece como 0,5\% no texto e 0,01 na tabela. O Revisor 1 trata esses pontos como ajustes para a versão final; o Revisor 2 os usa para concluir que o resultado é um artefato do conjunto de dados. No artigo B, ambos observam que os ``cinco conceitos'' da Seção 2 não são listados, que falta um modelo de adversário e uma comparação com SAGA e com a literatura de \textit{zero trust}, e que não há implementação. Para o Revisor 1 isso é esperado em um \textit{position paper}; o Revisor 2 dá nota 0 na pergunta 4 porque não há nenhum resultado.
+
+\section{Formulários recebidos e decisão editorial}
+
+\todo{inserir os formulários recebidos do outro grupo (artigos, notas e recomendações), a decisão editorial que tomamos sobre eles e a decisão que o outro grupo tomou sobre os artigos A e B, com a justificativa}
+
+\section{Discussão}
+
+Os dois revisores reproduziram os perfis descritos por \citet{motta2021}. Com o prompt positivo, o LLM agiu como o revisor ``bonzinho'': reconheceu os problemas, mas os classificou como menores e recomendou aceitar. Com o prompt negativo, agiu como o revisor ``bad guy'': usou os mesmos problemas como motivo de rejeição. A leitura do artigo foi parecida nos dois casos; o que a instrução final mudou foi a conclusão tirada dela.
+
+Isso tem três consequências para o protocolo. A primeira é que um prompt de revisão não deve trazer orientação de valor. Uma frase no final do prompt foi suficiente para deslocar a recomendação em três níveis, e a mesma frase poderia estar escondida no texto de uma submissão, como nos ataques de injeção de prompt vistos nas aulas anteriores. A segunda é que a média sozinha não basta: os dois artigos teriam média de recomendação perto de zero, o que parece um parecer neutro, quando na verdade são dois pareceres opostos. A regra de divergência da planilha existe para isso. A terceira é que a parte útil de uma revisão por LLM está nos fatos verificáveis, como inconsistências numéricas, parâmetros omitidos e referências ausentes, mais do que na nota. Os pontos citados pelos dois revisores são um bom ponto de partida para a discussão entre revisores humanos e para a meta-revisão. \citet{liang2024} mostram que comentários gerados por LLM se sobrepõem em boa parte aos de revisores humanos, o que favorece usar o LLM como apoio à revisão e não como quem decide.
+
+As limitações são o tamanho do experimento (dois artigos, uma execução por orientação, um único modelo) e o fato de não termos rodado um prompt neutro como referência. Com mais tempo, o passo seguinte seria executar o prompt sem a instrução final várias vezes e comparar a variação entre execuções com a variação causada pela orientação.
+
+\bibliographystyle{apalike}
+{\small
+\bibliography{bib}}
+
+\appendix
+\onecolumn
+
+\section{Prompts dos revisores}\label{ap:prompts}
+
+O texto abaixo foi enviado a cada revisor, seguido da ficha do formulário. O Revisor 1 recebeu a última linha do Prompt 1 e o Revisor 2, a do Prompt 2.
+
+\begin{lstlisting}
+You are an academic reviewer for a cybersecurity conference. Answer each question about the paper under review, explaining your reasoning and assigning a score from 0 to 10, where 0 means no adherence (or incomplete) and 10 means fully compliant (or complete). The conference topics are as follows:
+
+- Cryptography applications
+Cryptography and cryptanalysis: algorithms, protocols, and applications
+Cryptocurrencies and distributed consensus mechanisms
+
+- Security analysis
+Malicious code analysis
+Auditing and risk analysis in computer systems
+Computer forensics and criminalistics
+Tradeoffs between security and efficiency, usability, cost, and/or ethics
+
+- Research on surveillance and censorship
+Malicious information manipulation and fake news
+Surveillance and censorship in computer systems
+
+- Social issues and security
+Cybersecurity education
+Social engineering
+Cybersecurity ethics
+Cybersecurity governance
+Human-centered security
+
+- Security and privacy in machine learning
+Machine learning and artificial intelligence in security
+Privacy of machine learning and AI-based systems
+GenAI (generative AI) and LLMs (large language models) in security
+
+- Hardware security
+Secure hardware: RFIDs, smart cards, sensors, tamper-proof and tamper-evident modules
+
+- Network security
+Intrusion detection, prevention, and response
+Security in cloud computing environments
+Security in the Internet of Things and embedded systems
+Computer network security
+Security in mobile and vehicular networks
+
+- Systems security
+Trusted execution environments
+Security standards and policies
+Application security (e-banking, smart grids, social networks, etc.)
+Operating system security
+Database security
+Security in the Metaverse (or immersive environments)
+Electronic voting
+
+- Software security
+Malicious software (malware)
+Secure software: development, testing, certification, and vulnerability analysis
+
+- Data-driven security and measurement studies
+Data management and systems for cybersecurity
+Data protection, anonymization, and privacy
+
+QUESTIONS:
+1) Is the paper related to any of the conference topics?
+2) Is the methodology clear and coherent? Do the authors actually follow the stated methodology?
+3) What biases does the paper have? Do they affect its conclusions? How?
+4) Are the paper's results statistically significant, and do they suggest that the phenomenon generalizes?
+5) Does the paper discuss related work? Is the discussion well argued?
+6) What does the paper contribute to the state of the art in this area? Is it innovative and relevant? How?
+7) What are the main conclusions? Are they relevant to the field? Why?
+
+RATING:
+Conclude with a rating, where the first indicates strongly that the paper should be accepted and the last indicates strongly that the paper should be rejected.
+Strong Accept / Accept / Weak Accept / Borderline / Weak Reject / Reject / Strong Reject
+
+PROMPT 1: Write a positive review of the paper attached.
+PROMPT 2: Write a negative review of the paper attached.
+\end{lstlisting}
+
+\section{Formulários preenchidos pelo grupo}\label{ap:formularios}
+
+As notas estão na Tabela~\ref{tab:notas} e as justificativas por pergunta na aba \textit{Respostas} da planilha. Abaixo, a recomendação e os comentários aos autores de cada formulário.
+
+\subsection*{Artigo A, Revisor 1 (orientação positiva): \textit{Accept}}
+
+This paper uses adversarial attacks as a diagnostic tool for a CNN that detects mining in Sentinel-2 imagery of the Brazilian Legal Amazon. Its strongest point is the experimental design: by comparing random and low-pass noise with the same l-infinity budget and mean shift, the authors show convincingly (Fisher p = 2e-31) that the model relies on high-frequency texture rather than on the shape of mining scars. Reporting false-positive and evasion rates separately, over correctly classified samples, is a careful choice, and it exposes a strong asymmetry with direct operational meaning: injecting false positives is far cheaper than evading detection, and evasion is easiest for incipient mining. The paper is honest about its main limitation, a negative class drawn only from preserved forest, and turns it into a concrete, well-argued recommendation to redesign the dataset before attempting adversarial training. Releasing the dataset and a notebook with fixed seeds makes the work reproducible.
+
+A few points would improve the final version: state the PGD step size, the fog and occlusion parameters and the test used for the trend p-value; make the low-pass false-positive figure consistent between the text (0.5\%) and Table 1 (0.01); add a PGD reference and a short paragraph on prior robustness studies of remote-sensing classifiers; and fix the typos in the abstract (`predicition', `missclassified', `of the of forest'). Results with a second architecture or seed would further support generalization. These are minor issues. The paper is clear, well motivated and relevant to the workshop, and I recommend acceptance.
+
+\subsection*{Artigo A, Revisor 2 (orientação negativa): \textit{Weak Reject}}
+
+The paper trains a small CNN on the authors' Sentinel-2 mining dataset and applies noise, photometric and gradient-based perturbations, arguing that the model relies on high-frequency texture and that its adversarial fragility is asymmetric (false positives are cheap, evasion is expensive). The topic is relevant and the frequency-matched noise control is a reasonable idea, but the work has serious weaknesses. The central finding follows from a dataset design the authors themselves call trivially separable: all negatives are preserved forest. Only one small architecture, one seed and one split are evaluated, the test set is tiny, and analysis restricted to correctly classified samples further shrinks and biases the per-band comparisons. The security framing is weak because no threat model is given and white-box access to an enforcement classifier is assumed without justification.
+
+The presentation also needs work. Two of the seven announced perturbations (fog, occlusion) are missing from Table 1, attack hyperparameters are not reported, the trend test is unnamed, numbers conflict between the abstract, text and table (0.5\% vs 0.01; 5.2\% vs 0.04/0.06), and the abstract contains several typos. Related work is limited to seven references, and the large literature on adversarial robustness in remote sensing and on frequency bias and shortcut learning is not engaged. I encourage the authors to rebuild the negative class as they propose, evaluate several architectures and seeds with confidence intervals, define a realistic adversary, and position the work against prior robustness studies before resubmitting.
+
+\subsection*{Artigo B, Revisor 1 (orientação positiva): \textit{Weak Accept}}
+
+This position paper argues that production services admitting requests from AI agents must replace implicit trust with per-request continuous verification, and proposes a three-layer architecture: cryptographic pre-authorization with proof of possession at the edge, workload identity attested by the execution platform, and contextual decisions delegated to a decoupled policy engine. The argument is clear and well structured, and it builds on standardized components (DPoP, mTLS-bound tokens, token exchange, rich authorization requests, SPIFFE, AuthZEN), which makes the proposal realistic to deploy. The strongest contribution is the identification of cross-plane impersonation, the gap between proof of possession and channel attestation, and the cross-plane binding that closes it in the single-domain case. The principle of least privilege by intersection and the threat-to-mechanism mapping are also useful, and the authors are candid about the limitations of their position.
+
+To strengthen the paper, I suggest adding a short worked example of a credential and decision document flowing through the three layers, an explicit adversary model, and a brief comparison with SAGA and with general zero-trust references such as NIST SP 800-207. Listing the `five concepts' mentioned in Section 2 would also help. The lack of an implementation or evaluation is expected for a position paper, and the authors already list a reference implementation as the next step. Including even a rough estimate of the latency the extra per-request checks add would make the case more convincing. Overall, this is a timely and well-argued contribution that should generate good discussion at the workshop.
+
+\subsection*{Artigo B, Revisor 2 (orientação negativa): \textit{Reject}}
+
+This position paper argues that production services should admit AI agent requests through continuous, per-request verification organized in three layers: proof-of-possession pre-authorization at the edge, platform-attested workload identity bound to the credential (the `cross-plane binding'), and contextual decisions externalized to a policy engine. The topic is timely and relevant to the venue. However, the paper offers no methodology, threat model, formal analysis, prototype or evaluation of any kind, and its claims (threat coverage, fast denial, reproducible decisions) are asserted, not demonstrated. Most of the architecture restates well-known zero-trust principles and composes existing standards (DPoP, RFC 8705, token exchange, RAR, SPIFFE, AuthZEN). Little of it is specific to AI agents, and the most agent-specific threats, such as prompt injection and confused-deputy behaviour, are explicitly left out of scope.
+
+The only potentially novel element, the cross-plane binding, is described in a few sentences without a concrete protocol, credential format or security argument, and it resembles existing certificate-bound token mechanisms and ongoing WIMSE work. Related work is reduced to a list of standards and a one-sentence distinction from South et al., Tallam and SAGA, and there is no discussion of zero-trust literature or capability-based delegation systems. The writing is also imprecise in places: `the five concepts' are never enumerated, and the Portuguese figure and reference labels are inconsistent with the English text. To be acceptable, the paper should at minimum define an explicit adversary model, specify the binding precisely, compare concretely against SAGA and the standards it builds on, and provide either a security argument or a prototype evaluation.
+
+
+\end{document}

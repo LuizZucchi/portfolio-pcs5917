@@ -1,0 +1,43 @@
+{
+  "paper_file": "artigo_A_44553.pdf",
+  "paper_title": "Adversarial Attacks as a Diagnostic Tool for a Mining Detection Network in the Brazilian Legal Amazon",
+  "answers": [
+    {
+      "question": 1,
+      "score": 10,
+      "justification": "The paper fits squarely within 'Security and privacy in machine learning' (machine learning and AI in security), and it also touches 'Tradeoffs between security and efficiency'. It studies adversarial robustness of a CNN whose outputs feed environmental enforcement pipelines, so the attack surface it describes is a real security concern, and the workshop it targets is about cybersecurity in AI."
+    },
+    {
+      "question": 2,
+      "score": 8,
+      "justification": "The methodology is clear and the authors follow it. The dataset (2600 Sentinel-2 patches, 1300 forest and 1300 mining stratified into ten proportion bands), the per-band 90/20/20 split, the CNN architecture and training procedure, and the seven perturbation types are all described. The best design choice is the frequency-matched control: random noise and low-pass noise share the same l-infinity budget and mean shift and differ only in spatial frequency, so their comparison isolates what the model relies on. Reporting false-positive rate and evasion rate separately, over correctly classified samples, avoids the trap of accuracy under a class-biased attack, and the authors explain why. The results section follows this plan exactly. Some details are missing because of the page limit: the PGD step size, the Perlin fog and occlusion parameters, and the statistical test behind the p = 0.0027 trend are not stated. The public notebook should cover these, but stating them in the text would help."
+    },
+    {
+      "question": 3,
+      "score": 8,
+      "justification": "The authors name the main bias themselves. All negative patches come from preserved forest, so the negative class can be separated by texture energy alone, and the perfect clean precision is an artifact of that choice. This bias shapes the conclusions: the texture shortcut they find is in large part a property of the dataset, and they say so directly, turning the limitation into the main diagnostic result and a concrete recommendation (add bare soil, shallow water, agriculture, roads and burn scars as negatives). The remaining biases are a single small architecture, a single seed, RGB-only bands and one year of imagery, so the findings describe this model and dataset more than mining detectors in general. That does not undermine the paper's claims, which are framed as a diagnosis of this model."
+    },
+    {
+      "question": 4,
+      "score": 7,
+      "justification": "The central comparison is statistically strong: random noise versus low-pass noise (45% versus 0.5% of forest patches flipped) gives a Fisher exact p = 2e-31, and the decreasing PGD evasion trend across mining-proportion groups has p = 0.0027. The authors also compute a Wilson interval to show that 20 patches per band is too few and group bands into three levels for that reason. Generalization is more limited: one model, one seed, and a test set of 400 patches. The underlying phenomenon, CNNs relying on texture, agrees with Geirhos et al., which suggests it extends beyond this case, but confirming that would take more architectures and a more varied negative class, which the authors propose as next steps. A minor point: the abstract and text report 0.5% for low-pass noise while Table 1 shows 0.01 after rounding; one consistent figure would read better."
+    },
+    {
+      "question": 5,
+      "score": 6,
+      "justification": "There is no separate related-work section, which is understandable for a 4-page workshop paper. The citations used are well chosen and well placed: Camalan et al. and Lemes Neto et al. for CNN-based mining detection, Goodfellow et al. for FGSM and adversarial examples, Xu and Ghamisi for adversarial examples in remote sensing, and Geirhos et al. for texture bias. Each one supports a specific argument in the text. The discussion would be stronger with a brief comparison against prior robustness evaluations of remote-sensing classifiers and with the PGD reference (Madry et al.), which is missing."
+    },
+    {
+      "question": 6,
+      "score": 8,
+      "justification": "The main contribution is a practical diagnostic protocol that uses adversarial perturbations to explain what a model learned, not just to break it. The frequency-matched noise control is a simple and elegant way to separate a texture shortcut from sensitivity to overall brightness. The paper also contributes an operationally useful finding: the cheap attack against this detector is false-positive injection (FGSM at 4/255 flips every forest patch while evading only about 5% of mining), which in an enforcement pipeline means exhausting analysts, and evasion is cheapest exactly where mining is incipient and detection matters most. Applying this to illegal mining detection in the Legal Amazon is novel and relevant to Brazil, and the release of the dataset on Zenodo and of a reproducible notebook adds value."
+    },
+    {
+      "question": 7,
+      "score": 9,
+      "justification": "The conclusions are: (i) good clean metrics (F1 0.9247, AUC 0.9930) hide a decision based on high-frequency texture; (ii) the model's fragility is asymmetric, with false-positive injection much cheaper than evasion; (iii) evasion is easiest for small mining footprints; and (iv) the fix is to redesign the dataset, not to apply adversarial training, which would only harden the shortcut. All four follow from the evidence presented. They matter for the field because automated detectors increasingly feed enforcement decisions, and the paper shows that adversarial testing should be part of validating such systems before deployment. The recommendation to fix the data before adding defenses is an especially useful message for practitioners."
+    }
+  ],
+  "rating": "Accept",
+  "review_summary": "This paper uses adversarial attacks as a diagnostic tool for a CNN that detects mining in Sentinel-2 imagery of the Brazilian Legal Amazon. Its strongest point is the experimental design: by comparing random and low-pass noise with the same l-infinity budget and mean shift, the authors show convincingly (Fisher p = 2e-31) that the model relies on high-frequency texture rather than on the shape of mining scars. Reporting false-positive and evasion rates separately, over correctly classified samples, is a careful choice, and it exposes a strong asymmetry with direct operational meaning: injecting false positives is far cheaper than evading detection, and evasion is easiest for incipient mining. The paper is honest about its main limitation, a negative class drawn only from preserved forest, and turns it into a concrete, well-argued recommendation to redesign the dataset before attempting adversarial training. Releasing the dataset and a notebook with fixed seeds makes the work reproducible.\n\nA few points would improve the final version: state the PGD step size, the fog and occlusion parameters and the test used for the trend p-value; make the low-pass false-positive figure consistent between the text (0.5%) and Table 1 (0.01); add a PGD reference and a short paragraph on prior robustness studies of remote-sensing classifiers; and fix the typos in the abstract ('predicition', 'missclassified', 'of the of forest'). Results with a second architecture or seed would further support generalization. These are minor issues. The paper is clear, well motivated and relevant to the workshop, and I recommend acceptance."
+}

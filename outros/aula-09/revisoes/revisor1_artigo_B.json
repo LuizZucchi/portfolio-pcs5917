@@ -1,0 +1,43 @@
+{
+  "paper_file": "artigo_B_44562.pdf",
+  "paper_title": "From Implicit Trust to Continuous Verification: A Position on the Authorization of AI Agents in Production Services",
+  "answers": [
+    {
+      "question": 1,
+      "score": 10,
+      "justification": "The paper fits several conference topics: 'GenAI and LLMs in security' (authorization of AI agents), 'Application security', 'Security standards and policies' (OAuth 2.0 extensions, SPIFFE, WIMSE, AuthZEN) and 'Cryptography applications' (proof of possession, attested workload identity). Securing the access of autonomous agents to production services is a timely problem for a workshop on cybersecurity in AI."
+    },
+    {
+      "question": 2,
+      "score": 7,
+      "justification": "This is a position paper, so its methodology is argumentation and architectural design rather than experiments, and within that genre it is coherent. The thesis (replace implicit trust with per-request continuous verification) is stated clearly in the introduction, motivated by four specific shortcomings of classic IAM for agentic consumers, and developed step by step: three layers that follow the request life cycle, an authorization flow, four policy principles composed by conjunction under deny-by-default, and a threat-to-mechanism mapping in the discussion. The authors do follow the plan they lay out. The argument would be easier to check with a concrete worked example (a sample credential and decision document) and an explicit adversary model. The text also mentions 'five concepts' organized into three layers without listing them, which is a small gap in clarity."
+    },
+    {
+      "question": 3,
+      "score": 7,
+      "justification": "As a position paper, it argues for one architectural view, a PEP/PDP split inspired by zero trust, so it naturally favors that framing over alternatives such as capability-based or fully decentralized designs. It also assumes a credential issuer able to express intent and delegation and an execution platform able to attest workload identity, which favors cloud-native environments. The authors are open about these assumptions: they list three limitations (cross-domain portability, the issuer assumption, and that intent coherence checks structure rather than the agent's internal plan). These biases set the scope of the conclusions but do not invalidate them, since the paper claims a direction and an open problem, not a proven solution."
+    },
+    {
+      "question": 4,
+      "score": 4,
+      "justification": "The paper presents no empirical results, so statistical significance does not apply. The score reflects that, not a flaw in the argument. Generalization rests on reasoning: the architecture is built from standardized or near-standardized components (RFC 9449 DPoP, RFC 8705 mTLS-bound tokens, RFC 8693 token exchange, RFC 9396 rich authorization requests, SPIFFE, AuthZEN), which makes it plausible across many production environments. The authors acknowledge that a reference implementation, metrics and reproducible attack suites are next steps, and that work is what would show the approach holds in practice, including its latency cost."
+    },
+    {
+      "question": 5,
+      "score": 7,
+      "justification": "Related work is combined with the discussion and is well argued for the space available. The paper places itself against the works that framed the problem (South et al. 2025a and 2025b, Tallam 2026), the SAGA architecture (NDSS 2026) and the relevant standards, mapping each building block to its specification. It then states its difference clearly: none of these components prescribes the composition or the cross-plane binding proposed here. A short comparison with SAGA's design choices and with general zero-trust architecture references (e.g., NIST SP 800-207) would make the positioning sharper."
+    },
+    {
+      "question": 6,
+      "score": 8,
+      "justification": "The most original contribution is the identification of 'cross-plane impersonation': proof of possession binds a credential to a key and channel attestation binds a connection to a process, but neither binds key to process, so a second attested process holding both can pass both checks. The proposed cross-plane binding (recording the recipient's attested identity in the credential at issuance and comparing it with the channel identity on every request) is a simple and practical fix for the single-domain case. Beyond that, the paper usefully composes existing standards into a coherent layered architecture with clear principles, especially 'least privilege by intersection' of delegator rights and executor capabilities. This is relevant now that agents increasingly call production APIs under delegated authority."
+    },
+    {
+      "question": 7,
+      "score": 8,
+      "justification": "The main conclusion is that admitting agentic requests safely requires per-request continuous verification in three layers (cryptographic pre-authorization with proof of possession, attested identity bound to that proof, and an externalized contextual decision), moving authorization from credential-centered to centered on identity, delegation, intent and context. The paper also identifies the main open problem: reconciling delegation asserted by the organizational plane with identity attested by the infrastructure, particularly across domains. These conclusions matter because they give practitioners a concrete design direction and give researchers a clear agenda (portable agent identity, attack suites and metrics, and formalization of how the principles compose)."
+    }
+  ],
+  "rating": "Weak Accept",
+  "review_summary": "This position paper argues that production services admitting requests from AI agents must replace implicit trust with per-request continuous verification, and proposes a three-layer architecture: cryptographic pre-authorization with proof of possession at the edge, workload identity attested by the execution platform, and contextual decisions delegated to a decoupled policy engine. The argument is clear and well structured, and it builds on standardized components (DPoP, mTLS-bound tokens, token exchange, rich authorization requests, SPIFFE, AuthZEN), which makes the proposal realistic to deploy. The strongest contribution is the identification of cross-plane impersonation, the gap between proof of possession and channel attestation, and the cross-plane binding that closes it in the single-domain case. The principle of least privilege by intersection and the threat-to-mechanism mapping are also useful, and the authors are candid about the limitations of their position.\n\nTo strengthen the paper, I suggest adding a short worked example of a credential and decision document flowing through the three layers, an explicit adversary model, and a brief comparison with SAGA and with general zero-trust references such as NIST SP 800-207. Listing the 'five concepts' mentioned in Section 2 would also help. The lack of an implementation or evaluation is expected for a position paper, and the authors already list a reference implementation as the next step. Including even a rough estimate of the latency the extra per-request checks add would make the case more convincing. Overall, this is a timely and well-argued contribution that should generate good discussion at the workshop."
+}

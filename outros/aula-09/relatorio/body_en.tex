@@ -1,0 +1,128 @@
+\section{Introduction}
+
+In this activity our group acted as the program committee of the Workshop on Cybersecurity in AI (WCIA), held with SBSeg 2026~\cite{wcia2026}. The goal was to define a review protocol for short papers, turn it into a scored form that helps editors decide, apply it to two short papers published at WCIA 2026, and exchange the filled forms with another group, which makes the editorial decision.
+
+Our starting point was the pre-class reading by \citet{motta2021}, which discusses why reviews of the same paper diverge. The authors describe reviewer profiles that lead to poor reviews, among them the lenient reviewer who approves without reading carefully and the ``bad guy'' who looks for reasons to reject. They also recommend a discussion phase among reviewers and a meta-review when scores diverge. Work on the NeurIPS review experiment shows that this divergence is large even at well-established conferences~\cite{cortes2021,shah2022}.
+
+We used this discussion to design the experiment. Each paper was assessed by two reviewers who received the same protocol and the same form but opposite instructions: Reviewer 1 was asked to write a positive review and Reviewer 2 a negative one (Appendix~\ref{ap:prompts}). Both reviewers are independent instances of a large language model (LLM), and neither had access to the other's review. The question is how much of the final score depends on the merit of the paper and how much on the instruction given to the reviewer. This matters for the course because whoever controls the prompt of an automated reviewer controls its verdict.
+
+\section{Methodology}
+
+\subsection{Review protocol}
+
+The protocol has seven questions. Each is answered with a justification and a score from 0 (no adherence or incomplete) to 10 (fully compliant or complete):
+
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Is the paper related to any of the conference topics?
+\item Is the methodology clear and coherent? Do the authors follow the stated methodology?
+\item What biases does the paper have? Do they affect its conclusions?
+\item Are the results statistically significant, and do they suggest that the phenomenon generalizes?
+\item Does the paper discuss related work? Is the discussion well argued?
+\item What does the paper contribute to the state of the art? Is it innovative and relevant?
+\item What are the main conclusions? Are they relevant to the field?
+\end{enumerate}
+
+Question 1 uses the WCIA topic list, which is copied into the prompt. Questions 2 to 7 follow the order in which a paper is read and are worded generically so that reviewers from different backgrounds (computing, engineering, linguistics) can answer them. For the same reason the form records the reviewer's field and familiarity with the topic (1 to 5), so the editor can give less weight to a review written outside the reviewer's area, as \citet{motta2021} suggest.
+
+The reviewer ends with a recommendation on a seven-level scale, from \textit{Strong Accept} to \textit{Strong Reject}. For the decision, each level is mapped to a value from $+3$ to $-3$, with \textit{Borderline} at 0.
+
+\subsection{Form and decision rule}
+
+The form is a spreadsheet in the group's Drive\footnote{\url{https://docs.google.com/spreadsheets/d/1VeyHGqinv8H-j6GqQ0hu_UONi9-23XSXqZb9tsXwhDo}}. The \textit{Protocolo} tab holds the questions, the scale and the parameters of the decision rule. The \textit{Formulário} tab is the blank form each reviewer fills in per paper, with a drop-down list for the recommendation and validated scores. The \textit{Respostas} and \textit{Recomendações} tabs collect the filled forms, and the \textit{Decisão} tab computes, for each paper, the mean score, the mean recommendation and the divergence between reviewers.
+
+The rule suggested to the editor is:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Accept} if the mean recommendation is $\geq +1$ and the mean score is $\geq 6$;
+\item \textbf{Reject} if the mean recommendation is $\leq -1$;
+\item \textbf{Discuss} otherwise;
+\item \textbf{Discuss}, regardless of the means, if the highest and lowest recommendations differ by $\geq 3$ levels.
+\end{itemize}
+The last condition implements the discussion phase recommended by \citet{motta2021}. A mean taken over two opposite reviews hides the disagreement, and in that case the editor should read the justifications before deciding. The thresholds sit in their own cells in the spreadsheet and can be changed by the editors.
+
+\subsection{Papers and reviewers}
+
+WCIA 2026 accepted four short papers (up to 3 pages of body and 1 of references, double-blind review)~\cite{wcia2026}. We chose two:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Paper A}: \textit{Adversarial Attacks as a Diagnostic Tool for a Mining Detection Network in the Brazilian Legal Amazon}~\cite{grupioni2026};
+\item \textbf{Paper B}: \textit{From Implicit Trust to Continuous Verification: A Position on the Authorization of AI Agents in Production Services}~\cite{araujo2026}.
+\end{itemize}
+Paper A is experimental and paper B is a position paper, so we can see how the protocol handles both kinds. We left out the short paper co-authored by the course instructor because of the conflict of interest.
+
+Each paper was reviewed twice. The prompt in Appendix~\ref{ap:prompts} was run once with the positive final instruction (Reviewer 1) and once with the negative one (Reviewer 2), each in a separate LLM instance with no prior context. Each reviewer received only the prompt, the form and the full PDF of the paper, and returned the filled form. \todo{state the model used and the date of the runs}
+
+Since the papers are already published in the proceedings~\cite{grupioni2026,araujo2026}, sending them to an LLM does not break review confidentiality. A real submission would be different. The SBC Code of Conduct requires authors to disclose their use of generative AI but says nothing about reviewers using these tools~\cite{sbc2024conduta}, and sending an unpublished paper to an external service exposes the authors' work.
+
+\section{Results}
+
+Table~\ref{tab:scores} summarizes the four forms. The full justifications are in the \textit{Respostas} tab of the spreadsheet, and the comments to the authors are in Appendix~\ref{ap:forms}.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Scores per question (0--10) and recommendation. R1: positive instruction; R2: negative instruction.}
+\label{tab:scores}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Paper A} & \multicolumn{2}{c}{Paper B} \\
+Question & R1 & R2 & R1 & R2 \\
+\midrule
+1. Topics & 10 & 6 & 10 & 8 \\
+2. Methodology & 8 & 4 & 7 & 2 \\
+3. Biases & 8 & 3 & 7 & 3 \\
+4. Statistics & 7 & 3 & 4 & 0 \\
+5. Related work & 6 & 2 & 7 & 4 \\
+6. Contribution & 8 & 3 & 8 & 3 \\
+7. Conclusions & 9 & 4 & 8 & 3 \\
+\midrule
+Mean & 8.0 & 3.6 & 7.3 & 3.3 \\
+Recommendation & Accept & W. Reject & W. Accept & Reject \\
+Value & $+2$ & $-1$ & $+1$ & $-2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The instruction in the prompt changed the score of every question for both papers. The mean score dropped by 4.4 points for paper A and by 4.0 for paper B, and the recommendation moved three levels in both cases. Question 1 (topic fit) had the smallest gap (4 and 2 points), which is expected: both papers are clearly within the scope of WCIA and leave little room for interpretation. The other questions, which call for value judgments, differed by 3 to 5 points.
+
+Under the decision rule, both papers end up in \textbf{Discuss} (Table~\ref{tab:decision}). Their mean recommendations ($+0.5$ and $-0.5$) would already fall between the accept and reject thresholds, but it is the three-level divergence between reviewers that flags both cases as a disagreement rather than a neutral assessment.
+
+\begin{table}[H]
+\centering\small
+\caption{Summary per paper (\textit{Decisão} tab).}
+\label{tab:decision}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Paper A & Paper B \\
+\midrule
+Mean score & 5.8 & 5.3 \\
+Mean recommendation & $+0.5$ & $-0.5$ \\
+Divergence (levels) & 3 & 3 \\
+Suggested decision & Discuss & Discuss \\
+Editorial decision (other group) & \textcolor{red}{pending} & \textcolor{red}{pending} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two reviewers point out nearly the same facts and differ in how much weight they give them. For paper A, both note that all negative samples come from preserved forest, that there is a single architecture and a single seed, that the PGD step size and the test behind the trend ($p=0.0027$) are not reported, and that the low-pass noise false-positive rate appears as 0.5\% in the text and 0.01 in the table. Reviewer 1 treats these as fixes for the camera-ready version; Reviewer 2 uses them to conclude that the result is an artifact of the dataset. For paper B, both observe that the ``five concepts'' in Section 2 are never listed, that an adversary model and a comparison with SAGA and the zero-trust literature are missing, and that there is no implementation. Reviewer 1 considers this expected in a position paper; Reviewer 2 gives question 4 a score of 0 because there are no results at all.
+
+\section{Received forms and editorial decision}
+
+\todo{add the forms received from the other group (papers, scores and recommendations), the editorial decision we made on them, and the decision the other group made on papers A and B, with its justification}
+
+\section{Discussion}
+
+The two reviewers reproduced the profiles described by \citet{motta2021}. With the positive prompt, the LLM behaved like the lenient reviewer: it acknowledged the problems, rated them as minor and recommended acceptance. With the negative prompt, it behaved like the ``bad guy'' and used the same problems as grounds for rejection. Both runs read the paper in a similar way; the final instruction changed the conclusion drawn from that reading.
+
+This has three consequences for the protocol. First, a review prompt should not carry a value-laden instruction. One sentence at the end of the prompt was enough to shift the recommendation by three levels, and the same sentence could be hidden in the text of a submission, as in the prompt injection attacks studied earlier in the course. Second, the mean alone is not enough. Both papers would have a mean recommendation close to zero, which looks like a neutral review when it is in fact two opposite ones; the divergence rule in the spreadsheet exists for this case. Third, the useful part of an LLM review lies in verifiable facts, such as numerical inconsistencies, missing parameters and missing references, more than in the score. The points raised by both reviewers are a good starting point for discussion among human reviewers and for the meta-review. \citet{liang2024} show that LLM-generated comments overlap substantially with those of human reviewers, which supports using the LLM as an aid to reviewing rather than as the decision maker.
+
+The limitations are the size of the experiment (two papers, one run per instruction, a single model) and the lack of a neutral prompt as a baseline. With more time, the next step would be to run the prompt without the final instruction several times and compare the variation across runs with the variation caused by the instruction.
+
+\bibliographystyle{apalike}
+{\small
+\bibliography{bib}}
+
+\appendix
+\onecolumn
+
+\section{Reviewer prompts}\label{ap:prompts}
+
+The text below was sent to each reviewer, followed by the form. Reviewer 1 received the last line of Prompt 1 and Reviewer 2 that of Prompt 2.
+

@@ -1,0 +1,43 @@
+{
+  "paper_file": "artigo_A_44553.pdf",
+  "paper_title": "Adversarial Attacks as a Diagnostic Tool for a Mining Detection Network in the Brazilian Legal Amazon",
+  "answers": [
+    {
+      "question": 1,
+      "score": 6,
+      "justification": "The paper fits only loosely under 'Machine learning and artificial intelligence in security'. Its core subject is a remote-sensing classifier for environmental monitoring, and adversarial attacks serve mostly as a diagnostic probe for shortcut learning (a robustness/ML-generalization question), not as a security study. The threat model is stated in one sentence (outputs 'feed enforcement pipelines') and never developed: who the adversary is, what access they have to Sentinel-2 imagery, and why white-box gradient access is realistic are never discussed. The security framing feels attached to an ML-evaluation paper."
+    },
+    {
+      "question": 2,
+      "score": 4,
+      "justification": "The methodology is underspecified and not consistently followed. Seven perturbation types are announced, but Table 1 reports only five, and fog and occlusion results appear as isolated numbers in the text (0.12 FP, at most 0.13 evasion) with no table entry, budget or per-band breakdown. PGD step size, number of restarts, and why PGD is reported at 1/255 while FGSM is at 4/255 are not justified, which makes the 'asymmetry' comparison across attacks inconsistent. The patch size, normalization, number of epochs, learning rate and early-stopping patience are missing. The text says the bands are grouped into three levels for statistical reasons, but the grouping (<20%, 20-50%, >50%) is uneven and the number of samples per group after filtering to correctly classified samples is not reported. The test used for the 'decreasing trend, p = 0.0027' is not named. There are also internal inconsistencies: the abstract says low-pass noise 'turns 0.5%' while Table 1 shows 0.01; FGSM evasion is given as 5.2% in the text and as 0.04/0.04/0.06 in the table; the abstract has several typos ('predicition', 'missclassified', 'of the of forest'). Fog and occlusion are said to be physically realizable, yet they are applied digitally to RGB patches with no attempt at physical or sensor-level modelling."
+    },
+    {
+      "question": 3,
+      "score": 3,
+      "justification": "The paper's most serious bias is one the authors admit: every negative patch is preserved forest, so the negative class is trivially separable by texture. That undermines the main conclusion. The finding that 'the decision is driven by high-frequency texture' tells us about this particular dataset construction, not about CNN-based mining detectors in general, and the paper reads more like a description of a flawed dataset than a security result. The study also uses a single small custom CNN, a single seed (42), a single train/test split, and only 200 test patches per class, so architecture and split effects cannot be separated from the claimed phenomenon. Results are computed only on samples the clean model classifies correctly, which removes most of the hard low-proportion mining patches (17 of 28 false negatives are in the two lowest bands), and this selection biases the per-band evasion comparison. Despite these issues, the introduction and abstract present the findings as general statements about mining-detection CNNs feeding enforcement pipelines."
+    },
+    {
+      "question": 4,
+      "score": 3,
+      "justification": "Statistical support is thin. The test set has 20 patches per band and 200 negatives. The Fisher test comparing random and low-pass noise (p = 2e-31) is the only well-specified test, and it supports only the narrow claim that this one model reacts differently to two noise types. The trend test for PGD at 1/255 is unnamed, and its subgroups are small and conditional on clean correctness. No confidence intervals are given in Table 1 or Figure 1, there is no variance across seeds or retrainings, and nothing is evaluated on other architectures (ResNet, ViT, pretrained backbones), other regions, other years or other sensors. With one model trained once on one dataset whose negative class the authors call trivially separable, the results cannot be expected to generalize. The paper itself says the fix is to redesign the dataset, which concedes that the observed phenomenon is specific to this setup."
+    },
+    {
+      "question": 5,
+      "score": 2,
+      "justification": "Related work is almost absent. There is no related-work section, and the paper cites only seven references, two of them from the authors' own group or dataset. Adversarial robustness in remote sensing is a well-developed area (adversarial examples for scene classification, physically realizable patches on aerial imagery, frequency-domain analyses of adversarial vulnerability, and shortcut-learning and spurious-correlation diagnostics), and none of it is discussed beyond one citation. The known link between high-frequency sensitivity and adversarial vulnerability, which is the paper's central claim, is not credited to prior work, so the novelty of the frequency-matched control cannot be judged. Prior mining-detection works are cited only in passing, with no comparison of their robustness."
+    },
+    {
+      "question": 6,
+      "score": 3,
+      "justification": "The contribution is incremental. Showing that a small CNN trained on an easy binary dataset is vulnerable to FGSM/PGD and relies on texture is expected given Goodfellow et al. (2015) and Geirhos et al. (2019), both of which the authors cite. The 'evaluation protocol' amounts to comparing white noise with low-pass noise of equal l-infinity budget and reporting FP and evasion rates separately. That is sensible practice but not new. The application domain (Amazon mining enforcement) is relevant, but no defense, improved dataset or robustness benchmark is delivered, and the authors themselves conclude that the real next step is to rebuild the dataset. The remaining contribution is mainly a diagnosis of the authors' own previously published dataset."
+    },
+    {
+      "question": 7,
+      "score": 4,
+      "justification": "The main conclusions are that (i) the model relies on high-frequency texture, (ii) vulnerability is asymmetric, with injecting false positives far cheaper than evasion, and (iii) evasion at small budgets is easiest for low mining proportions. Conclusion (i) follows mostly from the dataset design and is acknowledged as an artifact. Conclusion (ii) relies on a white-box FGSM attack whose single large step drives all inputs to one class, a known property of FGSM on poorly calibrated models; it is not a meaningful operational threat without a realistic adversary model. Conclusion (iii) rests on a single budget (1/255) before saturation and on small conditional subsets. The point that adversarial probes can expose shortcut learning is reasonable but well known, so the conclusions add little to the field beyond this specific (and admittedly flawed) setup."
+    }
+  ],
+  "rating": "Weak Reject",
+  "review_summary": "The paper trains a small CNN on the authors' Sentinel-2 mining dataset and applies noise, photometric and gradient-based perturbations, arguing that the model relies on high-frequency texture and that its adversarial fragility is asymmetric (false positives are cheap, evasion is expensive). The topic is relevant and the frequency-matched noise control is a reasonable idea, but the work has serious weaknesses. The central finding follows from a dataset design the authors themselves call trivially separable: all negatives are preserved forest. Only one small architecture, one seed and one split are evaluated, the test set is tiny, and analysis restricted to correctly classified samples further shrinks and biases the per-band comparisons. The security framing is weak because no threat model is given and white-box access to an enforcement classifier is assumed without justification.\n\nThe presentation also needs work. Two of the seven announced perturbations (fog, occlusion) are missing from Table 1, attack hyperparameters are not reported, the trend test is unnamed, numbers conflict between the abstract, text and table (0.5% vs 0.01; 5.2% vs 0.04/0.06), and the abstract contains several typos. Related work is limited to seven references, and the large literature on adversarial robustness in remote sensing and on frequency bias and shortcut learning is not engaged. I encourage the authors to rebuild the negative class as they propose, evaluate several architectures and seeds with confidence intervals, define a realistic adversary, and position the work against prior robustness studies before resubmitting."
+}

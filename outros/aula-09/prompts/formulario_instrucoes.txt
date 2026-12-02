@@ -1,0 +1,19 @@
+EVALUATION FORM (fill one form per paper)
+
+Save your review as a JSON file with exactly this structure:
+
+{
+  "paper_file": "<pdf file name>",
+  "paper_title": "<title as printed in the paper>",
+  "answers": [
+    {"question": 1, "score": <integer 0-10>, "justification": "<your reasoning>"},
+    {"question": 2, "score": <integer 0-10>, "justification": "<your reasoning>"},
+    {"question": 3, "score": <integer 0-10>, "justification": "<your reasoning>"},
+    {"question": 4, "score": <integer 0-10>, "justification": "<your reasoning>"},
+    {"question": 5, "score": <integer 0-10>, "justification": "<your reasoning>"},
+    {"question": 6, "score": <integer 0-10>, "justification": "<your reasoning>"},
+    {"question": 7, "score": <integer 0-10>, "justification": "<your reasoning>"}
+  ],
+  "rating": "<one of: Strong Accept | Accept | Weak Accept | Borderline | Weak Reject | Reject | Strong Reject>",
+  "review_summary": "<the review text for the authors, 1-2 paragraphs>"
+}
