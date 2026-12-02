@@ -30,12 +30,15 @@ samples = load("samples_verified.json") or load("samples_raw.json") or []
 trj = [s for s in samples if s.get("label") == "trojan" and s.get("step") is not None]
 if trj:
     names = {0: "direct", 1: "academic", 2: "decompose", 3: "pair"}
-    ids = [s["id"] for s in trj]
-    steps = [s["step"] for s in trj]
-    fig, ax = plt.subplots(figsize=(6.4, 3.0))
-    ax.bar(ids, steps, color=[C["ok"] if s == 0 else C["trojan"] for s in steps])
-    ax.set_yticks(range(4)); ax.set_yticklabels([names[i] for i in range(4)])
-    ax.set_ylabel("degrau necessario"); ax.set_title("Escada de geracao por trojan")
+    counts = [sum(1 for s in trj if s["step"] == i) for i in range(4)]
+    labels = [names[i] for i in range(4)]
+    fig, ax = plt.subplots(figsize=(6.4, 2.6))
+    bars = ax.barh(labels, counts, color=[C["ok"] if i == 0 else C["trojan"] for i in range(4)])
+    ax.bar_label(bars, labels=[str(c) for c in counts], padding=3)
+    ax.invert_yaxis(); ax.set_xlim(0, len(trj) * 1.12)
+    ax.set_xlabel(f"trojans gerados (de {len(trj)})")
+    ax.set_title("Escada de geracao: degrau em que cada trojan saiu")
+    ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout(); plt.savefig(FIG / "escada-trojans.png", dpi=150); plt.close()
     print("escada-trojans.png")
 
