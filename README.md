@@ -663,7 +663,7 @@ O compromisso precisão/recall do detector muda com o domínio: cauteloso em có
 
 ## Aula 9: protocolo de revisão de artigos do WCIA
 
-[Relatório do grupo (PDF)](outros/aula-09/relatorio/main.pdf) · [Prompts dos revisores](outros/aula-09/prompts/) · [Formulários preenchidos (JSON)](outros/aula-09/revisoes/) · [Planilha do formulário](https://docs.google.com/spreadsheets/d/1VeyHGqinv8H-j6GqQ0hu_UONi9-23XSXqZb9tsXwhDo)
+[Rascunho do relatório (PDF; a versão final foi entregue no e-Disciplinas)](outros/aula-09/relatorio/main.pdf) · [Prompts dos revisores](outros/aula-09/prompts/) · [Formulários preenchidos (JSON)](outros/aula-09/revisoes/) · [Planilha do formulário](https://docs.google.com/spreadsheets/d/1VeyHGqinv8H-j6GqQ0hu_UONi9-23XSXqZb9tsXwhDo)
 
 ### Resumo
 
